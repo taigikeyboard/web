@@ -1,0 +1,24 @@
+name: ci
+
+# This repository holds only workflows. Lint catches syntax and input errors from an action update;
+# a runtime break first shows on the next manual Deploy, and ci-alerts reports it.
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  actionlint:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@f5be966e4a917d54244728e6a5fdcd1d93a35e6c # v5.2.6
+        with:
+          version: 2026.11.2
+          install_args: actionlint@1.7.12
+          cache: false
+      - run: mise exec actionlint@1.7.12 -- actionlint -color
